@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uni.W.A Bank Greece - Σύστημα Διαχείρισης Δανείων</title>
+    <link rel="stylesheet" href="index.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="qrious.js"></script>
+</head>
+<body>
+    <div id="app">
+        <div class="bg-gradient"></div>
+        <div class="bg-circles">
+            <div class="circle circle-1"></div>
+            <div class="circle circle-2"></div>
+        </div>
+
+        <!-- Dedicated Virtual Clock -->
+        <div id="persistent-clock-widget" class="clock-widget">
+            <div class="clock-header">
+                <span class="clock-label">Τραπεζικός Χρόνος</span>
+                <button class="clock-reset-btn" title="Επαναφορά στην τρέχουσα ώρα" onclick="window.resetTime()">↺</button>
+            </div>
+            <div id="virtual-clock-display" class="clock-time">--/--/---- --:--</div>
+        </div>
+
+        <!-- Floating Time Simulation Control -->
+        <div class="time-simulation-box floating-sim">
+            <span class="sim-label">Εξομοίωση Ταχύτητας</span>
+            <div class="speed-group">
+                <button class="speed-btn active" id="speed-1" title="Κανονική Ταχύτητα" onclick="window.setTimeSpeed(1)">x1</button>
+                <button class="speed-btn" id="speed-3600" title="1 ώρα = 1 δευτ." onclick="window.setTimeSpeed(3600)">x3600</button>
+                <button class="speed-btn" id="speed-8640" title="1 ημέρα = 10 δευτ." onclick="window.setTimeSpeed(8640)">x8640</button>
+                <button class="speed-btn" id="speed-17280" title="1 ημέρα = 5 δευτ." onclick="window.setTimeSpeed(17280)">x17280</button>
+            </div>
+        </div>
+
+        <main class="container">
+            <!-- Αρχική Σελίδα (Landing Page): Επιλογή Πύλης Εισόδου (Πελάτης ή Υπάλληλος) -->
+            <section id="landing-view" class="view active">
+                <div class="card glass" style="max-width: 800px; padding: 3rem;">
+                    <div class="logo" style="margin-bottom: 2rem;">
+                        <img src="logo.png" alt="Uni.W.A Bank Greece Logo" class="logo-img" style="height: 80px;">
+                        <h1 style="font-size: 2.5rem;">Uni.W.A Bank Greece</h1>
+                        <p class="subtitle">Καλώς ήρθατε στο Σύστημα Διαχείρισης Δανείων</p>
+                    </div>
+                    
+                    <div class="portal-selection" style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 3rem;">
+                        <div class="portal-card glass" onclick="window.showAuth('user')" style="cursor: pointer; padding: 2rem; border-radius: 24px; transition: all 0.3s ease; text-align: center; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.1);">
+                            <div style="font-size: 3rem; margin-bottom: 1rem;">👤</div>
+                            <h3 style="color: var(--text-primary); margin-bottom: 0.5rem;">Πύλη Πελατών</h3>
+                            <p style="color: var(--text-muted); font-size: 0.9rem;">Υποβολή αιτήσεων δανείων και παρακολούθηση πορείας.</p>
+                            <div class="btn btn-primary" style="margin-top: 1.5rem; width: 100%;">Είσοδος Πελάτη</div>
+                        </div>
+                        
+                        <div class="portal-card glass" onclick="window.showAuth('admin')" style="cursor: pointer; padding: 2rem; border-radius: 24px; transition: all 0.3s ease; text-align: center; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.1);">
+                            <div style="font-size: 3rem; margin-bottom: 1rem;">💼</div>
+                            <h3 style="color: var(--text-primary); margin-bottom: 0.5rem;">Πύλη Υπαλλήλων</h3>
+                            <p style="color: var(--text-muted); font-size: 0.9rem;">Διαχείριση αιτήσεων, έλεγχος Τειρεσία και εγκρίσεις.</p>
+                            <div class="btn btn-primary" style="margin-top: 1.5rem; width: 100%; background: var(--primary); color: white;">Είσοδος Υπαλλήλου</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Ενιαία Σελίδα Ταυτοποίησης (Login/Register): Το περιεχόμενο αλλάζει δυναμικά βάσει του ρόλου -->
+            <section id="auth-view" class="view">
+                <div class="card glass">
+                    <div class="logo">
+                        <img src="logo.png" alt="Uni.W.A Bank Greece Logo" class="logo-img">
+                        <h1>Uni.W.A Bank Greece</h1>
+                    </div>
+
+                    
+                    <!-- Ενότητα Σύνδεσης (Login) -->
+                    <div id="login-section">
+                        <p class="subtitle" id="login-subtitle">Είσοδος Πελάτη</p>
+                        <div id="login-error" class="error-message">
+                            <span>❌</span>
+                            <span class="msg">Λάθος στοιχεία. Δοκιμάστε ξανά.</span>
+                        </div>
+                        <form id="login-form">
+                            <div class="input-group">
+                                <label for="login-username">Username / Email</label>
+                                <input type="text" id="login-username" placeholder="Το username ή το email σας" required>
+                            </div>
+                            <div class="input-group">
+                                <label for="login-password">Κωδικός</label>
+                                <input type="password" id="login-password" placeholder="••••••••" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Είσοδος</button>
+                        </form>
+                        <p class="auth-footer">Δεν έχετε λογαριασμό; <a href="#" id="show-register">Εγγραφή</a></p>
+                        <button class="btn btn-text btn-small" onclick="location.reload()" style="margin-top: 1.5rem; width: 100%;">← Επιστροφή στην Αρχική</button>
+                    </div>
+
+                    <!-- Ενότητα Εγγραφής (Register) -->
+                    <div id="register-section" class="hide">
+                        <p class="subtitle" id="register-subtitle">Δημιουργία Λογαριασμού Πελάτη</p>
+                        
+                        <form id="register-form">
+                            <div id="reg-step-1" class="grid-form">
+                            <div class="input-group">
+                                <label for="reg-firstName">Όνομα</label>
+                                <input type="text" id="reg-firstName" required>
+                            </div>
+                            <div class="input-group">
+                                <label for="reg-lastName">Επώνυμο</label>
+                                <input type="text" id="reg-lastName" required>
+                            </div>
+                            <div class="input-group">
+                                <label for="reg-taxId">ΑΦΜ</label>
+                                <input type="text" id="reg-taxId" required maxlength="9" pattern="\d{9}">
+                            </div>
+                            <div class="input-group">
+                                <label for="reg-email">Email (αν δεν υπάρχει, πληκτρολογήστε -)</label>
+                                <input type="text" id="reg-email">
+                            </div>
+
+                            <!-- Πεδία ειδικά για τον Πελάτη (Εμφανίζονται/Κρύβονται μέσω JS) -->
+                            <div class="user-field role-specific-fields">
+                                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; grid-column: span 2;">
+                                    <div class="input-group">
+                                        <label for="reg-idType">Είδος Ταυτοποίησης</label>
+                                        <select id="reg-idType" required>
+                                            <option value="">Επιλέξτε...</option>
+                                            <option value="identity">Αστυνομική Ταυτότητα</option>
+                                            <option value="passport">Διαβατήριο</option>
+                                            <option value="residence">Βεβαίωση Διαμονής</option>
+                                        </select>
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="reg-idNumber" id="label-idNumber">Αριθμός Εγγράφου</label>
+                                        <input type="text" id="reg-idNumber" placeholder="π.χ. ΑΒ123456" required maxlength="9">
+                                    </div>
+                                </div>
+                                <div class="input-group">
+                                    <label for="reg-idDate">Ημερομηνία Έκδοσης</label>
+                                    <input type="text" id="reg-idDate" placeholder="ηη-μμ-εεεε" required>
+                                </div>
+                                <div class="input-group">
+                                    <label for="reg-idExpiry">Ημερομηνία Λήξης</label>
+                                    <input type="text" id="reg-idExpiry" placeholder="ηη-μμ-εεεε" required>
+                                </div>
+                                <div class="input-group">
+                                    <label for="reg-idAuthority">Εκδούσα Αρχή</label>
+                                    <input type="text" id="reg-idAuthority" placeholder="π.χ. Τ.Α. Αιγάλεω" required>
+                                </div>
+                                <div class="input-group full-width" style="max-height: 150px; overflow-y: auto; padding-right: 5px;">
+                                    <label>Διεύθυνση Διαμονής (ΟΔΟΣ - ΑΡΙΘΜΟΣ - ΠΕΡΙΟΧΗ - ΝΟΜΟΣ - Τ.Κ)</label>
+                                    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 0.5rem; margin-bottom: 0.5rem;">
+                                        <input type="text" id="reg-address-street" placeholder="ΟΔΟΣ" required>
+                                        <input type="text" id="reg-address-number" placeholder="ΑΡ." required maxlength="3">
+                                    </div>
+                                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem;">
+                                        <input type="text" id="reg-address-area" placeholder="ΠΕΡΙΟΧΗ" required>
+                                        <input type="text" id="reg-address-prefecture" placeholder="ΝΟΜΟΣ" required>
+                                        <input type="text" id="reg-address-zip" placeholder="Τ.Κ" required maxlength="5">
+                                    </div>
+                                </div>
+                                <div class="input-group">
+                                    <label for="reg-user-phone">Τηλέφωνο</label>
+                                    <input type="text" id="reg-user-phone" placeholder="π.χ. 6900000000" required maxlength="10">
+                                </div>
+                                <div class="input-group">
+                                    <label for="reg-birthDate">Ημ. Γέννησης</label>
+                                    <input type="text" id="reg-birthDate" placeholder="ηη-μμ-εεεε" required>
+                                </div>
+                                <div class="input-group">
+                                    <label for="reg-income">Ετήσιο Εισόδημα (€)</label>
+                                    <input type="text" id="reg-income" placeholder="π.χ. 25.000,00" required>
+                                </div>
+                                <div class="input-group">
+                                    <label for="reg-job">Επάγγελμα / Δραστηριότητα</label>
+                                    <select id="reg-job" required>
+                                        <option value="">Επιλέξτε δραστηριότητα...</option>
+                                        <optgroup label="Ατομικές Επιχειρήσεις / Ελεύθεροι Επαγγελματίες">
+                                            <option value="freelance_engineer">Μηχανικοί</option>
+                                            <option value="freelance_doctor">Γιατροί / οδοντίατροι</option>
+                                            <option value="freelance_lawyer">Δικηγόροι</option>
+                                            <option value="freelance_accountant">Λογιστές / φοροτεχνικοί</option>
+                                            <option value="freelance_architect">Αρχιτέκτονες</option>
+                                            <option value="freelance_consultant">Σύμβουλοι επιχειρήσεων</option>
+                                            <option value="freelance_it">Επαγγελματίες IT / developers</option>
+                                            <option value="freelance_creative">Designers / δημιουργικά επαγγέλματα</option>
+                                            <option value="freelance_translator">Μεταφραστές</option>
+                                            <option value="freelance_service">Επαγγελματίες παροχής υπηρεσιών</option>
+                                            <option value="freelance_retail">Καταστήματα λιανικής ως ατομικές</option>
+                                        </optgroup>
+                                        <optgroup label="Νομικές μορφές">
+                                            <option value="legal_ike">ΙΚΕ</option>
+                                            <option value="legal_epe">ΕΠΕ</option>
+                                            <option value="legal_oe">ΟΕ</option>
+                                            <option value="legal_ee">ΕΕ</option>
+                                            <option value="legal_ae">ΑΕ</option>
+                                            <option value="legal_single">Μονοπρόσωπες εταιρείες</option>
+                                        </optgroup>
+                                        <optgroup label="Αγρότες / Αγροτικές Επιχειρήσεις">
+                                            <option value="agri_main">Κατά κύριο επάγγελμα αγρότες</option>
+                                            <option value="agri_holding">Αγροτικές εκμεταλλεύσεις</option>
+                                            <option value="agri_livestock">Κτηνοτροφικές μονάδες</option>
+                                            <option value="agri_greenhouse">Θερμοκήπια</option>
+                                            <option value="agri_bee">Μελισσοκομία</option>
+                                            <option value="agri_coop">Αγροτικοί συνεταιρισμοί</option>
+                                            <option value="agri_ike_ae">Αγροτικές ΙΚΕ / ΑΕ</option>
+                                        </optgroup>
+                                        <option value="startup">Νεοφυείς Επιχειρήσεις (Startups)</option>
+                                        <option value="subsidized">Εταιρείες με επιδότηση / συγχρηματοδοτούμενο έργο</option>
+                                        <option value="corporate">Μεγάλες Επιχειρήσεις / Corporate</option>
+                                        <option value="asset_backed">Επαγγελματίες με asset-backed χρηματοδότηση</option>
+                                        <option value="custom">Άλλο / Custom</option>
+                                    </select>
+                                </div>
+                                <div class="input-group hide" id="custom-job-group">
+                                    <label for="reg-custom-job">Προσδιορίστε Επάγγελμα</label>
+                                    <input type="text" id="reg-custom-job" placeholder="π.χ. Ιδιοκτήτης Γυμναστηρίου">
+                                </div>
+                                <div class="input-group full-width">
+                                    <label for="reg-banker-select">Προσωπικός Τραπεζικός Σύμβουλος</label>
+                                    <select id="reg-banker-select" required>
+                                        <option value="">Φόρτωση συμβούλων...</option>
+                                    </select>
+                                </div>
+                                <div class="input-group full-width">
+                                    <label for="reg-signature">Ψηφιακή Υπογραφή (Ονοματεπώνυμο όπως στην ταυτότητα)</label>
+                                    <input type="text" id="reg-signature" placeholder="π.χ. ΓΕΩΡΓΙΟΣ ΠΑΠΑΔΟΠΟΥΛΟΣ" required>
+                                </div>
+                            </div>
+
+                            <!-- Πεδία ειδικά για τον Υπάλληλο (Εμφανίζονται/Κρύβονται μέσω JS) -->
+                            <div class="admin-field role-specific-fields hide">
+                                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; grid-column: span 2;">
+                                    <div class="input-group">
+                                        <label for="reg-admin-idType">Είδος Ταυτοποίησης</label>
+                                        <select id="reg-admin-idType" data-admin-required="true">
+                                            <option value="">Επιλέξτε...</option>
+                                            <option value="identity">Αστυνομική Ταυτότητα</option>
+                                            <option value="passport">Διαβατήριο</option>
+                                            <option value="residence">Βεβαίωση Διαμονής</option>
+                                        </select>
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="reg-admin-idNumber">Αριθμός Εγγράφου</label>
+                                        <input type="text" id="reg-admin-idNumber" placeholder="π.χ. ΑΒ123456" maxlength="9" data-admin-required="true">
+                                    </div>
+                                </div>
+                                <div class="input-group">
+                                    <label for="reg-admin-idDate">Ημερομηνία Έκδοσης</label>
+                                    <input type="text" id="reg-admin-idDate" placeholder="ηη-μμ-εεεε" data-admin-required="true">
+                                </div>
+                                <div class="input-group">
+                                    <label for="reg-admin-idExpiry">Ημερομηνία Λήξης</label>
+                                    <input type="text" id="reg-admin-idExpiry" placeholder="ηη-μμ-εεεε" data-admin-required="true">
+                                </div>
+                                <div class="input-group">
+                                    <label for="reg-admin-idAuthority">Εκδούσα Αρχή</label>
+                                    <input type="text" id="reg-admin-idAuthority" placeholder="π.χ. Τ.Α. Αιγάλεω" data-admin-required="true">
+                                </div>
+                                <div class="input-group full-width" style="max-height: 150px; overflow-y: auto; padding-right: 5px;">
+                                    <label>Διεύθυνση Διαμονής (ΟΔΟΣ - ΑΡΙΘΜΟΣ - ΠΕΡΙΟΧΗ - ΝΟΜΟΣ - Τ.Κ)</label>
+                                    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 0.5rem; margin-bottom: 0.5rem;">
+                                        <input type="text" id="reg-admin-address-street" placeholder="ΟΔΟΣ" data-admin-required="true">
+                                        <input type="text" id="reg-admin-address-number" placeholder="ΑΡ." maxlength="3" data-admin-required="true">
+                                    </div>
+                                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem;">
+                                        <input type="text" id="reg-admin-address-area" placeholder="ΠΕΡΙΟΧΗ" data-admin-required="true">
+                                        <input type="text" id="reg-admin-address-prefecture" placeholder="ΝΟΜΟΣ" data-admin-required="true">
+                                        <input type="text" id="reg-admin-address-zip" placeholder="Τ.Κ" maxlength="5" data-admin-required="true">
+                                    </div>
+                                </div>
+                                <div class="input-group">
+                                    <label for="reg-phone">Κινητό Τηλέφωνο</label>
+                                    <input type="text" id="reg-phone" placeholder="π.χ. 6900000000" maxlength="10" data-admin-required="true">
+                                </div>
+                                <div class="input-group">
+                                    <label for="reg-admin-birthDate">Ημ. Γέννησης</label>
+                                    <input type="text" id="reg-admin-birthDate" placeholder="ηη-μμ-εεεε" data-admin-required="true">
+                                </div>
+                                <div class="input-group">
+                                    <label for="reg-admin-income">Ετήσιο Εισόδημα (€)</label>
+                                    <input type="text" id="reg-admin-income" placeholder="π.χ. 25.000,00" data-admin-required="true">
+                                </div>
+                                <div class="input-group">
+                                    <label for="reg-specialty">Ειδικότητα / Τμήμα</label>
+                                    <input type="text" id="reg-specialty" placeholder="π.χ. Αναλυτής Δανείων">
+                                </div>
+                                <div class="input-group full-width">
+                                    <label for="reg-admin-signature">Ψηφιακή Υπογραφή (Ονοματεπώνυμο όπως στο έγγραφο)</label>
+                                    <input type="text" id="reg-admin-signature" placeholder="π.χ. ΓΕΩΡΓΙΟΣ ΠΑΠΑΔΟΠΟΥΛΟΣ" data-admin-required="true">
+                                </div>
+                            </div>
+
+                                <div class="input-group full-width" style="margin-top: 1rem;">
+                                    <button type="button" class="btn btn-primary" id="next-to-step-2" style="width: 100%;">Επόμενο Βήμα: Στοιχεία Λογαριασμού →</button>
+                                </div>
+                            </div>
+
+                            <!-- Βήμα 2: Στοιχεία Λογαριασμού -->
+                            <div id="reg-step-2" class="hide" style="padding-top: 1rem;">
+                                <div class="input-group">
+                                    <label for="reg-username">Username (Μόνο λατινικά & αριθμοί)</label>
+                                    <input type="text" id="reg-username" required placeholder="π.χ. user123">
+                                </div>
+                                <div class="input-group">
+                                    <label for="reg-password">Κωδικός (Μόνο λατινικά & αριθμοί)</label>
+                                    <input type="password" id="reg-password" required placeholder="••••••••">
+                                </div>
+
+                                <div class="auth-footer" style="display: flex; flex-direction: column; gap: 1rem; margin-top: 2rem;">
+                                    <button type="submit" class="btn btn-primary">Δημιουργία Λογαριασμού</button>
+                                    <button type="button" class="btn btn-text btn-small" id="back-to-step-1">← Επιστροφή στα Προσωπικά Στοιχεία</button>
+                                    <p style="margin-top: 0.5rem; text-align: center;">Έχετε ήδη λογαριασμό; <a href="#" id="show-login">Είσοδος</a></p>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+        
+        <!-- Footer / System Reset -->
+        <footer style="margin-top: 4rem; padding: 3rem 2rem; text-align: center; border-top: 1px solid rgba(0,0,0,0.05);">
+            <button id="reset-system-btn" class="btn btn-text btn-small" style="color: var(--error); opacity: 0.6; font-weight: 700; transition: all 0.3s ease;">
+                🗑️ Εκκαθάριση Συστήματος (Διαγραφή όλων των δεδομένων)
+            </button>
+        </footer>
+    </div>
+    <script src="index.js"></script>
+</body>
+</html>

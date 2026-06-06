@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uni.W.A Bank Greece - Πάνελ Υπαλλήλου</title>
+    <link rel="stylesheet" href="index.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="app">
+        <div class="bg-gradient"></div>
+
+        <!-- Dedicated Virtual Clock -->
+        <div id="persistent-clock-widget" class="clock-widget">
+            <div class="clock-header">
+                <span class="clock-label">Τραπεζικός Χρόνος</span>
+                <button class="clock-reset-btn" title="Επαναφορά στην τρέχουσα ώρα" onclick="window.resetTime()">&#x21BA;</button>
+            </div>
+            <div id="virtual-clock-display" class="clock-time">--/--/---- --:--</div>
+        </div>
+
+        <div class="bg-circles">
+            <div class="circle circle-1"></div>
+            <div class="circle circle-2"></div>
+        </div>
+
+        <main class="container">
+            <!-- Auth view removed, handled by index.html -->
+
+            <!-- Dashboard Υπαλλήλου (Admin) -->
+            <section id="admin-dashboard-view" class="view active">
+                <div class="card glass extra-wide">
+                    <header>
+                        <div class="header-content">
+                            <div class="header-logo">
+                                <img src="logo.png" alt="Uni.W.A Bank Greece Logo" class="logo-img" style="height: 40px;">
+                                <h2 id="admin-greeting">Πάνελ Υπαλλήλου</h2>
+                            </div>
+                            <p class="text-muted">Διαχείριση αιτήσεων και εγκρίσεις</p>
+                        </div>
+                        <div class="header-actions">
+                            <button class="btn btn-text logout-btn">Αποσύνδεση</button>
+                        </div>
+                    </header>
+
+                    <!-- Καρτέλες Διαχείρισης (Tabs) -->
+                    <div class="admin-tabs">
+                        <button class="tab-btn active" data-tab="pending-tab">Εκκρεμείς Αιτήσεις <span id="admin-loan-badge" class="badge hide">0</span></button>
+                        <button class="tab-btn" data-tab="profile-requests-tab">Αιτήματα Αλλαγών <span id="admin-profile-badge" class="badge hide">0</span></button>
+                        <button class="tab-btn" data-tab="history-tab">Ιστορικό / Αρχείο</button>
+                        <button class="tab-btn" data-tab="clients-tab">Πελάτες</button>
+                        <button class="tab-btn" data-tab="teiresias-tab">Βάση Τειρεσία</button>
+                        <button class="tab-btn" data-tab="admin-notifications-tab">Ειδοποιήσεις <span id="admin-notif-badge" class="badge hide">0</span></button>
+                        <button class="tab-btn" data-tab="admin-profile-tab">Το Προφίλ μου</button>
+                    </div>
+
+                    <div class="admin-content">
+                        <!-- Καρτέλα: Ειδοποιήσεις -->
+                        <div id="admin-notifications-tab" class="tab-content">
+                            <div class="section-header" style="margin-bottom: 1.5rem;">
+                                <h3>Ειδοποιήσεις & Εκκρεμότητες</h3>
+                                <div style="display: flex; gap: 1rem;">
+                                    <button class="btn btn-text btn-small" id="admin-read-all-notifs-btn">Σήμανση όλων ως αναγνωσμένα</button>
+                                    <button class="btn btn-text btn-small" id="admin-clear-notifs-btn">Εκκαθάριση όλων</button>
+                                </div>
+                            </div>
+                            <div id="admin-profile-alerts"></div>
+                            <div id="admin-loan-alerts"></div>
+                            <div id="admin-payment-alerts"></div>
+                            <div id="admin-payoff-alerts"></div>
+                            <div id="overdue-debt-alerts" style="margin-bottom: 1rem;"></div>
+                            <h3 style="margin-top: 2rem; margin-bottom: 1rem; font-size: 1.1rem; color: var(--secondary);">Αναλυτικό Ιστορικό Ειδοποιήσεων</h3>
+                            <div id="admin-notifications-list" class="notifications-list"></div>
+                        </div>
+
+                        <!-- Καρτέλα: Εκκρεμείς Αιτήσεις (Πίνακας ελέγχου) -->
+                        <div id="pending-tab" class="tab-content active">
+                            <div class="table-container">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Κωδικός</th>
+                                            <th>Πελάτης</th>
+                                            <th>ΑΦΜ</th>
+                                            <th>Ποσό</th>
+                                            <th>Τύπος</th>
+                                            <th>Ρίσκο</th>
+                                            <th>Κατάσταση</th>
+                                            <th>Ενέργειες</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="admin-loans-body">
+                                        <!-- Dynamic pending loans -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <!-- Καρτέλα: Αιτήματα Αλλαγής Στοιχείων -->
+                        <div id="profile-requests-tab" class="tab-content">
+                            <div class="section-header">
+                                <h3>Εκκρεμή Αιτήματα Τροποποίησης Προφίλ</h3>
+                            </div>
+                            <div class="table-container">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Πελάτης</th>
+                                            <th>ΑΦΜ</th>
+                                            <th>Ημερομηνία</th>
+                                            <th>Στοιχεία Αλλαγής</th>
+                                            <th>Ενέργειες</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="admin-profile-requests-body">
+                                        <!-- Dynamic profile requests -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Καρτέλα: Ιστορικό / Αρχείο -->
+                        <div id="history-tab" class="tab-content">
+                            <div class="section-header">
+                                <h3>Πρόσφατα Αρχειοθετημένα (Τελευταία 10)</h3>
+                            </div>
+                            <div class="table-container">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Κωδικός</th>
+                                            <th>Πελάτης</th>
+                                            <th>Ποσό</th>
+                                            <th>Απόφαση</th>
+                                            <th>Αιτιολογία Απόρριψης</th>
+                                            <th>Ημερομηνία</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="admin-history-body">
+                                        <!-- Dynamic history -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                    <!-- Καρτέλα Πελατών -->
+                    <div id="clients-tab" class="tab-content">
+                        <div class="card extra-wide">
+                            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                                <div>
+                                    <h3 style="font-size: 1.25rem; font-weight: 700;">Λίστα Πελατών</h3>
+                                    <p class="text-muted">Διαχείριση και στατιστικά στοιχεία πελατών</p>
+                                </div>
+                                <div style="display: flex; gap: 1rem; align-items: center;">
+                                    <button class="btn btn-danger btn-small" id="bulk-delete-clients" style="width: auto; display: none;" onclick="window.handleClientsBulkDelete()">❌ Διαγραφή Επιλεγμένων</button>
+                                    <div class="search-box">
+                                        <input type="text" id="client-search" placeholder="Αναζήτηση πελάτη (Όνομα, ΑΦΜ)..." style="width: 300px; padding: 0.6rem 1rem; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1);">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="table-container">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 40px; text-align: center;">
+                                                <input type="checkbox" id="client-select-all" onchange="window.toggleAllCheckboxes('client-checkbox', this.checked, 'bulk-delete-clients')">
+                                            </th>
+                                            <th>Κωδικός Πελάτη</th>
+                                            <th>ΑΦΜ</th>
+                                            <th>Τηλέφωνο</th>
+                                            <th>Αιτήσεις</th>
+                                            <th>Κατάσταση Τειρεσία</th>
+                                            <th>Ενέργειες</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="admin-clients-body">
+                                        <!-- Προσθήκη μέσω JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Καρτέλα: Διαχείριση Τειρεσία (Μαύρη Λίστα) -->
+                    <div id="teiresias-tab" class="tab-content">
+                        <div class="section-header" style="margin-top: 0;">
+                            <h3>Συνολική Βάση Τειρεσία (Global)</h3>
+                            <div style="display: flex; gap: 1rem; align-items: center;">
+                                <select id="new-teiresias-select" style="padding: 0.6rem 1rem; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); width: 350px; font-family: inherit;">
+                                    <option value="">Επιλέξτε πελάτη για προσθήκη...</option>
+                                </select>
+                                <button class="btn btn-danger btn-small" onclick="window.addManualTeiresias()">Προσθήκη στη Λίστα</button>
+                            </div>
+                        </div>
+                        <div id="teiresias-list-container" class="notifs-container">
+                            <!-- JS -->
+                        </div>
+                    </div>
+
+                        <!-- Καρτέλα: Προφίλ Υπαλλήλου -->
+                        <div id="admin-profile-tab" class="tab-content">
+                            <div class="section-header">
+                                <h3>Διαχείριση Προφίλ Υπαλλήλου</h3>
+                                <button class="btn btn-danger btn-small" id="reset-system-btn" style="background: #991b1b;">⚠️ Εκκαθάριση Όλων των Δεδομένων</button>
+                            </div>
+                            <div class="card glass shadow-none" style="max-width: 600px; margin: 0 auto; background: rgba(255,255,255,0.3); padding: 2rem; border-radius: 20px;">
+                                <form id="edit-admin-profile-form">
+                                    <div class="grid-form">
+                                        <div class="input-group">
+                                            <label>Όνομα</label>
+                                            <input type="text" id="admin-firstName" required>
+                                        </div>
+                                        <div class="input-group">
+                                            <label>Επώνυμο</label>
+                                            <input type="text" id="admin-lastName" required>
+                                        </div>
+                                    </div>
+                                    <div class="input-group">
+                                        <label>Ειδικότητα / Ρόλος</label>
+                                        <input type="text" id="admin-specialty">
+                                    </div>
+                                    <button type="submit" class="btn btn-primary" style="margin-top: 1.5rem;">Αποθήκευση Αλλαγών</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Παράθυρο (Modal) Λεπτομερειών Πελάτη -->
+            <div id="client-modal" class="modal">
+                <div class="modal-content glass">
+                    <header>
+                        <h3>Οικονομικό Προφίλ Αιτούμενου</h3>
+                        <button class="btn btn-text close-client-modal">Κλείσιμο</button>
+                    </header>
+                    <div id="client-details-content" class="details-grid">
+                        <!-- Dynamic client details -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Παράθυρο (Modal) Επιλογής Αιτιολογίας Απόρριψης -->
+            <div id="rejection-modal" class="modal">
+                <div class="modal-content glass">
+                    <header>
+                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                            <div style="width: 4px; height: 24px; background: var(--error); border-radius: 2px;"></div>
+                            <h3>Αιτιολογία Απόρριψης</h3>
+                        </div>
+                        <button class="btn btn-text close-rejection-modal">Ακύρωση</button>
+                    </header>
+                    
+                    <div id="rejection-scroll-area" style="overflow-y: auto; max-height: 60vh; padding-right: 0.5rem;">
+                        <p class="text-muted" style="margin-bottom: 1.25rem; font-size: 0.9rem;">Επιλέξτε έναν από τους τυποποιημένους λόγους για άμεση ενημέρωση του πελάτη:</p>
+                        
+                        <div class="rejection-options">
+                            <button class="rejection-opt" data-reason="Κακό πιστωτικό ιστορικό">
+                                <span style="font-weight: 700; color: var(--error); margin-right: 0.5rem;">•</span> Κακό πιστωτικό ιστορικό
+                            </button>
+                            <button class="rejection-opt" data-reason="Υπάρχουσες οφειλές">
+                                <span style="font-weight: 700; color: var(--error); margin-right: 0.5rem;">•</span> Υπάρχουσες οφειλές
+                            </button>
+                            <button class="rejection-opt" data-reason="Ασταθές / Χαμηλό εισόδημα">
+                                <span style="font-weight: 700; color: var(--error); margin-right: 0.5rem;">•</span> Ασταθές / Χαμηλό εισόδημα
+                            </button>
+                            <button class="rejection-opt" data-reason="Ελλιπή / Εσφαλμένα δικαιολογητικά">
+                                <span style="font-weight: 700; color: var(--error); margin-right: 0.5rem;">•</span> Ελλιπή / Εσφαλμένα δικαιολογητικά
+                            </button>
+                            <button class="rejection-opt" data-reason="Ανεπαρκείς εγγυήσεις">
+                                <span style="font-weight: 700; color: var(--error); margin-right: 0.5rem;">•</span> Ανεπαρκείς εγγυήσεις
+                            </button>
+                        </div>
+                        
+                        <div style="margin-top: 2rem; border-top: 1px solid rgba(0,0,0,0.05); padding-top: 1.5rem;">
+                            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+                                <div style="width: 4px; height: 16px; background: var(--secondary); border-radius: 2px;"></div>
+                                <h4 style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--secondary);">Εξατομικευμένη Αιτιολογία</h4>
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                                <textarea id="custom-rejection-reason" placeholder="Πληκτρολογήστε εδώ την αναλυτική αιτιολογία για τον πελάτη..." style="min-height: 80px; resize: vertical; padding: 1rem; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); background: white; font-family: inherit; font-size: 0.9rem;"></textarea>
+                                <button class="btn btn-danger" id="submit-custom-rejection">Οριστική Απόρριψη με Χειροκίνητη Αιτιολογία</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="index.js"></script>
+</body>
+</html>

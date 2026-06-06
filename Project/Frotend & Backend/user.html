@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uni.W.A Bank Greece - Dashboard Χρήστη</title>
+    <link rel="stylesheet" href="index.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="app">
+        <div class="bg-gradient"></div>
+
+        <!-- Dedicated Virtual Clock -->
+        <div id="persistent-clock-widget" class="clock-widget">
+            <div class="clock-header">
+                <span class="clock-label">Τραπεζικός Χρόνος</span>
+                <button class="clock-reset-btn" title="Επαναφορά στην τρέχουσα ώρα" onclick="window.resetTime()">&#x21BA;</button>
+            </div>
+            <div id="virtual-clock-display" class="clock-time">--/--/---- --:--</div>
+        </div>
+
+        <div class="bg-circles">
+            <div class="circle circle-1"></div>
+            <div class="circle circle-2"></div>
+        </div>
+
+        <main class="container">
+            <!-- Auth view removed, handled by index.html -->
+
+            <!-- Dashboard Πελάτη -->
+            <section id="user-dashboard-view" class="view active">
+                <div class="card glass extra-wide">
+                    <header>
+                        <div class="header-content">
+                            <div class="header-logo">
+                                <img src="logo.png" alt="Uni.W.A Bank Greece Logo" class="logo-img" style="height: 40px;">
+                                <h2 id="user-greeting">Γεια σου</h2>
+                            </div>
+                            <p class="text-muted">Διαχείριση των αιτήσεών σας</p>
+                        </div>
+                        <div class="header-actions">
+                            <button class="btn btn-primary" id="start-loan-btn">+ Νέα Αίτηση</button>
+                            <button class="btn btn-text logout-btn">Αποσύνδεση</button>
+                        </div>
+                    </header>
+
+                    <!-- Ενότητα Ειδοποιήσεων (Εμφανίζεται μόνο αν υπάρχει επείγον μήνυμα) -->
+                    <div id="user-notifications" class="hide">
+                        <div style="background: rgba(153, 27, 27, 0.1); border: 1px solid rgba(153, 27, 27, 0.2); border-radius: 16px; padding: 1.25rem; margin-bottom: 2rem; display: flex; align-items: flex-start; gap: 1rem; animation: modalSlideUp 0.4s ease;">
+                            <span style="font-size: 1.5rem;">⚠️</span>
+                            <div>
+                                <h4 style="color: #991b1b; margin-bottom: 0.25rem;">Προειδοποίηση Ληξιπρόθεσμων Οφειλών</h4>
+                                <p style="font-size: 0.9rem; color: #7f1d1d; opacity: 0.8;">Λόγω εκκρεμών οφειλών, το ΑΦΜ σας πρόκειται να εισαχθεί στη βάση δεδομένων Τειρεσίας. Παρακαλούμε για την άμεση τακτοποίηση των εκκρεμοτήτων σας.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Καρτέλες Dashboard (Tabs) -->
+                    <div class="admin-tabs">
+                        <button class="tab-btn active" data-tab="active-loans-tab">Ενεργές Αιτήσεις</button>
+                        <button class="tab-btn" data-tab="history-loans-tab">Ιστορικό / Αρχείο</button>
+                        <button class="tab-btn" data-tab="payments-tab">Πληρωμές Δόσεων</button>
+                        <button class="tab-btn" data-tab="notifications-tab">Ειδοποιήσεις <span id="notif-badge" class="badge hide">0</span></button>
+                        <button class="tab-btn" data-tab="user-profile-tab">Το Προφίλ μου</button>
+                    </div>
+
+                    <div class="dashboard-content">
+                        <!-- Καρτέλα: Ενεργές Αιτήσεις -->
+                        <div id="active-loans-tab" class="tab-content active">
+                            <div class="section-header">
+                                <h3>Οι Αιτήσεις μου</h3>
+                            </div>
+                            <div id="loan-list-container">
+                                <!-- Dynamic loan cards -->
+                            </div>
+                        </div>
+
+                        <!-- Καρτέλα: Ιστορικό -->
+                        <div id="history-loans-tab" class="tab-content">
+                            <div class="section-header">
+                                <h3>Ιστορικό Δανειοδοτήσεων (Τελευταίες 10)</h3>
+                            </div>
+                            <div id="history-list-container">
+                                <!-- Archived loan cards -->
+                            </div>
+                        </div>
+
+                        <!-- Καρτέλα Πληρωμών -->
+                        <div id="payments-tab" class="tab-content">
+                            <div class="card" style="max-width: 850px;">
+                                <h3 style="margin-bottom: 1.5rem;">Πληρωμή Δόσεων Δανείου</h3>
+                                <div id="user-payments-list">
+                                    <!-- Προσθήκη μέσω JS -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Καρτέλα: Ειδοποιήσεις -->
+                        <div id="notifications-tab" class="tab-content">
+                            <div class="section-header">
+                                <h3>Κέντρο Ειδοποιήσεων</h3>
+                                <div style="display: flex; gap: 1rem;">
+                                    <button class="btn btn-text btn-small" id="read-all-notifs-btn">Σήμανση όλων ως αναγνωσμένα</button>
+                                    <button class="btn btn-text btn-small" id="clear-notifs-btn">Εκκαθάριση όλων</button>
+                                </div>
+                            </div>
+                            <div id="notifications-list" class="notifications-list">
+                                <!-- Dynamic notifications -->
+                            </div>
+                        </div>
+
+                        <!-- Καρτέλα: Διαχείριση Προφίλ -->
+                        <div id="user-profile-tab" class="tab-content">
+                            <div class="section-header">
+                                <h3>Διαχείριση Προφίλ Χρήστη</h3>
+                            </div>
+                            <div class="card glass shadow-none" style="max-width: 600px; margin: 0 auto; background: rgba(255,255,255,0.3); padding: 2rem; border-radius: 20px;">
+                                <form id="view-user-profile-form">
+                                    <div class="grid-form">
+                                        <div class="input-group">
+                                            <label>Όνομα</label>
+                                            <input type="text" id="user-firstName" readonly>
+                                        </div>
+                                        <div class="input-group">
+                                            <label>Επώνυμο</label>
+                                            <input type="text" id="user-lastName" readonly>
+                                        </div>
+                                    </div>
+                                    <div class="grid-form" style="grid-template-columns: 2fr 1fr;">
+                                        <div class="input-group">
+                                            <label>Είδος Ταυτοποίησης</label>
+                                            <input type="text" id="user-idType" readonly style="background: rgba(0,0,0,0.05);">
+                                        </div>
+                                        <div class="input-group">
+                                            <label>Αριθμός Εγγράφου</label>
+                                            <input type="text" id="user-idNumber" readonly>
+                                        </div>
+                                    </div>
+                                    <div class="grid-form">
+                                        <div class="input-group">
+                                            <label>Ημερομηνία Έκδοσης</label>
+                                            <input type="text" id="user-idDate" readonly>
+                                        </div>
+                                        <div class="input-group">
+                                            <label>Ημερομηνία Λήξης</label>
+                                            <input type="text" id="user-idExpiry" readonly>
+                                        </div>
+                                    </div>
+                                    <div class="grid-form">
+                                        <div class="input-group">
+                                            <label>Εκδούσα Αρχή</label>
+                                            <input type="text" id="user-idAuthority" readonly>
+                                        </div>
+                                        <div class="input-group">
+                                            <label>Ημερομηνία Γέννησης</label>
+                                            <input type="text" id="user-birthDate" readonly>
+                                        </div>
+                                    </div>
+                                    <div class="grid-form">
+                                        <div class="input-group">
+                                            <label>Διεύθυνση Διαμονής</label>
+                                            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 0.5rem; margin-bottom: 0.5rem;">
+                                                <input type="text" id="user-address-street" readonly>
+                                                <input type="text" id="user-address-number" readonly>
+                                            </div>
+                                            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem;">
+                                                <input type="text" id="user-address-area" readonly>
+                                                <input type="text" id="user-address-prefecture" readonly>
+                                                <input type="text" id="user-address-zip" readonly>
+                                            </div>
+                                        </div>
+                                        <div class="input-group">
+                                            <label>Τηλέφωνο</label>
+                                            <input type="text" id="user-phone" readonly>
+                                        </div>
+                                    </div>
+                                    <div class="grid-form">
+                                        <div class="input-group">
+                                            <label>Επάγγελμα</label>
+                                            <input type="text" id="user-job" readonly>
+                                        </div>
+                                        <div class="input-group">
+                                            <label>Ετήσιο Εισόδημα (€)</label>
+                                            <input type="text" id="user-income" readonly>
+                                        </div>
+                                    </div>
+                                    <button type="button" id="request-profile-change-btn" class="btn btn-secondary" style="margin-top: 1.5rem; width: 100%;">📝 Αίτημα Τροποποίησης Στοιχείων</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Παράθυρο (Modal) Νέας Αίτησης Δανείου -->
+            <div id="loan-modal" class="modal">
+                <div class="modal-content glass">
+                    <header>
+                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                            <div style="width: 4px; height: 24px; background: var(--primary); border-radius: 2px;"></div>
+                            <h3>Νέα Αίτηση Δανείου</h3>
+                        </div>
+                        <button class="btn btn-text close-modal">Ακύρωση</button>
+                    </header>
+
+                    <form id="loan-request-form">
+                        <div class="input-group">
+                            <label style="margin-bottom: 0.75rem;">Σκοπός Χρηματοδότησης</label>
+                            <div class="loan-type-toggle">
+                                <button type="button" class="type-btn active" data-type="consumer">
+                                    <span class="icon">🛒</span> Καταναλωτικό
+                                </button>
+                                <button type="button" class="type-btn" data-type="investment">
+                                    <span class="icon">📈</span> Επενδυτικό
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid-form">
+                            <div class="input-group">
+                                <label for="loan-amount">Ποσό Δανείου (€)</label>
+                                <input type="text" id="loan-amount" placeholder="π.χ. 5.000,00" required>
+                                <small id="amount-hint" class="text-info">Επιτρεπτό ποσό: 1.000€ - 10.000€</small>
+                            </div>
+                            <div class="input-group">
+                                <label for="loan-months">Διάρκεια (Μήνες)</label>
+                                <select id="loan-months" required>
+                                    <option value="6">6 μήνες</option>
+                                    <option value="12">12 μήνες (1 έτος)</option>
+                                    <option value="24">24 μήνες (2 έτη)</option>
+                                    <option value="36">36 μήνες (3 έτη)</option>
+                                    <option value="48">48 μήνες (4 έτη)</option>
+                                    <option value="60">60 μήνες (5 έτη)</option>
+                                    <option value="72">72 μήνες (6 έτη)</option>
+                                    <option value="84">84 μήνες (7 έτη)</option>
+                                    <option value="96">96 μήνες (8 έτη)</option>
+                                    <option value="108">108 μήνες (9 έτη)</option>
+                                    <option value="120">120 μήνες (10 έτη)</option>
+                                    <option value="180">180 μήνες (15 έτη)</option>
+                                    <option value="240">240 μήνες (20 έτη)</option>
+                                    <option value="300">300 μήνες (25 έτη)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="input-group" style="margin-top: 0.5rem;">
+                            <label for="banker-select">Προσωπικός Τραπεζικός Σύμβουλος</label>
+                            <select id="banker-select" required>
+                                <option value="">Φόρτωση διαθέσιμων υπαλλήλων...</option>
+                            </select>
+                        </div>
+
+                        <div class="input-group" style="margin-top: 0.5rem;">
+                            <label for="loan-justification">Αιτιολογία Δανειοδότησης</label>
+                            <textarea id="loan-justification" placeholder="Περιγράψτε τον σκοπό του δανείου..." required style="width: 100%; min-height: 100px; padding: 0.8rem; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); font-family: inherit; resize: vertical;"></textarea>
+                        </div>
+
+                        <!-- Προσωπικά Στοιχεία Αιτούντος -->
+                        <div style="margin-top: 1.5rem; border-top: 1px solid rgba(0,0,0,0.1); padding-top: 1.5rem;">
+                            <h4 style="color: var(--primary); margin-bottom: 1rem; font-weight: 700; font-size: 1.1rem; display: flex; align-items: center; gap: 0.5rem;">
+                                <span class="icon">👤</span> Προσωπικά Στοιχεία Αιτούντος
+                            </h4>
+                            <div class="grid-form">
+                                <div class="input-group">
+                                    <label for="loan-firstName">Όνομα</label>
+                                    <input type="text" id="loan-firstName" readonly style="background-color: #f8fafc; color: #64748b; cursor: not-allowed;" required>
+                                </div>
+                                <div class="input-group">
+                                    <label for="loan-lastName">Επώνυμο</label>
+                                    <input type="text" id="loan-lastName" readonly style="background-color: #f8fafc; color: #64748b; cursor: not-allowed;" required>
+                                </div>
+                            </div>
+                            <div class="grid-form" style="margin-top: 0.5rem;">
+                                <div class="input-group">
+                                    <label for="loan-taxId">ΑΦΜ</label>
+                                    <input type="text" id="loan-taxId" readonly style="background-color: #f8fafc; color: #64748b; cursor: not-allowed;" required>
+                                </div>
+                                <div class="input-group">
+                                    <label for="loan-phone">Τηλέφωνο</label>
+                                    <input type="text" id="loan-phone" required>
+                                </div>
+                            </div>
+                            <div class="input-group" style="margin-top: 0.5rem;">
+                                <label for="loan-address">Διεύθυνση Διαμονής</label>
+                                <input type="text" id="loan-address" readonly style="background-color: #f8fafc; color: #64748b; cursor: not-allowed;" required>
+                            </div>
+                            <div class="grid-form" style="margin-top: 0.5rem;">
+                                <div class="input-group">
+                                    <label for="loan-job">Επάγγελμα / Δραστηριότητα</label>
+                                    <input type="text" id="loan-job" readonly style="background-color: #f8fafc; color: #64748b; cursor: not-allowed;" required>
+                                </div>
+                                <div class="input-group">
+                                    <label for="loan-income">Ετήσιο Εισόδημα (€)</label>
+                                    <input type="text" id="loan-income" readonly style="background-color: #f8fafc; color: #64748b; cursor: not-allowed;" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Έγγραφο Ταυτοποίησης -->
+                        <div style="margin-top: 1.5rem; border-top: 1px solid rgba(0,0,0,0.1); padding-top: 1.5rem;">
+                            <h4 style="color: var(--secondary); margin-bottom: 1rem; font-weight: 700; font-size: 1.1rem; display: flex; align-items: center; gap: 0.5rem;">
+                                <span class="icon">🆔</span> Έγγραφο Ταυτοποίησης & Στοιχεία Γέννησης
+                            </h4>
+                            <div class="grid-form">
+                                <div class="input-group">
+                                    <label for="loan-idType">Τύπος Εγγράφου</label>
+                                    <select id="loan-idType" disabled style="background-color: #f8fafc; color: #64748b; cursor: not-allowed;" required>
+                                        <option value="identity">Αστυνομική Ταυτότητα</option>
+                                        <option value="passport">Διαβατήριο</option>
+                                        <option value="residence">Βεβαίωση Διαμονής</option>
+                                    </select>
+                                </div>
+                                <div class="input-group">
+                                    <label for="loan-idNumber">Αριθμός Εγγράφου</label>
+                                    <input type="text" id="loan-idNumber" readonly style="background-color: #f8fafc; color: #64748b; cursor: not-allowed;" required>
+                                </div>
+                            </div>
+                            <div class="grid-form" style="margin-top: 0.5rem;">
+                                <div class="input-group">
+                                    <label for="loan-idDate">Ημερομηνία Έκδοσης</label>
+                                    <input type="text" id="loan-idDate" readonly style="background-color: #f8fafc; color: #64748b; cursor: not-allowed;" required>
+                                </div>
+                                <div class="input-group">
+                                    <label for="loan-idExpiry">Ημερομηνία Λήξης</label>
+                                    <input type="text" id="loan-idExpiry" readonly style="background-color: #f8fafc; color: #64748b; cursor: not-allowed;" required>
+                                </div>
+                            </div>
+                            <div class="grid-form" style="margin-top: 0.5rem;">
+                                <div class="input-group">
+                                    <label for="loan-idAuthority">Εκδούσα Αρχή</label>
+                                    <input type="text" id="loan-idAuthority" readonly style="background-color: #f8fafc; color: #64748b; cursor: not-allowed;" required>
+                                </div>
+                                <div class="input-group">
+                                    <label for="loan-birthDate">Ημερομηνία Γέννησης</label>
+                                    <input type="text" id="loan-birthDate" readonly style="background-color: #f8fafc; color: #64748b; cursor: not-allowed;" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Ψηφιακή Υπογραφή -->
+                        <div style="margin-top: 1.5rem; border-top: 1px solid rgba(0,0,0,0.1); padding-top: 1.5rem;">
+                            <h4 style="color: var(--success); margin-bottom: 1rem; font-weight: 700; font-size: 1.1rem; display: flex; align-items: center; gap: 0.5rem;">
+                                <span class="icon">✍️</span> Ψηφιακή Υπογραφή
+                            </h4>
+                            <div class="input-group">
+                                <label for="loan-signature">Πληκτρολογήστε το Ονοματεπώνυμό σας ως Ψηφιακή Υπογραφή</label>
+                                <input type="text" id="loan-signature" required placeholder="π.χ. ΙΩΑΝΝΗΣ ΤΣΟΜΑΡΙΔΗΣ" style="font-style: italic;">
+                            </div>
+                        </div>
+
+                        <div class="modal-actions" style="margin-top: 2rem;">
+                            <button type="submit" class="btn btn-primary">Υποβολή Αίτησης</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Παράθυρο (Modal) Πλάνου Αποπληρωμής -->
+            <div id="plan-modal" class="modal">
+                <div class="modal-content glass wide">
+                    <header>
+                        <h2>Ανάλυση Δανείου & Πλάνο Αποπληρωμής</h2>
+                        <button class="btn btn-text close-plan-modal">Κλείσιμο</button>
+                    </header>
+                    <div id="plan-content">
+                        <!-- Repayment plan table -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Παράθυρο (Modal) Αιτήματος Αλλαγής Στοιχείων -->
+            <div id="profile-request-modal" class="modal">
+                <div class="modal-content glass">
+                    <header>
+                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                            <div style="width: 4px; height: 24px; background: var(--secondary); border-radius: 2px;"></div>
+                            <h3>Αίτημα Τροποποίησης Στοιχείων</h3>
+                        </div>
+                        <button class="btn btn-text close-modal">Ακύρωση</button>
+                    </header>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.5rem;">Συμπληρώστε τα στοιχεία που επιθυμείτε να αλλάξετε. Το αίτημα θα ελεγχθεί από αρμόδιο υπάλληλο.</p>
+                    <form id="profile-request-form">
+                        <div class="grid-form">
+                            <div class="input-group"><label>Νέο Όνομα</label><input type="text" id="req-firstName" maxlength="30" required></div>
+                            <div class="input-group"><label>Νέο Επώνυμο</label><input type="text" id="req-lastName" maxlength="30" required></div>
+                        </div>
+                        <div class="grid-form">
+                            <div class="input-group"><label>ΑΦΜ</label><input type="text" id="req-taxId" maxlength="9" placeholder="9 ψηφία" required></div>
+                            <div class="input-group"><label>Ημ. Γέννησης</label><input type="text" id="req-birthDate" placeholder="ηη-μμ-εεεε" required></div>
+                        </div>
+                        <div class="grid-form">
+                            <div class="input-group"><label>Αριθμός Εγγράφου</label><input type="text" id="req-idNumber" maxlength="9" placeholder="π.χ. ΑΟ123456" required></div>
+                            <div class="input-group"><label>Εκδούσα Αρχή</label><input type="text" id="req-idAuthority" maxlength="50" required></div>
+                        </div>
+                        <div class="grid-form">
+                            <div class="input-group"><label>Ημ. Έκδοσης</label><input type="text" id="req-idDate" placeholder="ηη-μμ-εεεε" required></div>
+                            <div class="input-group"><label>Ημ. Λήξης</label><input type="text" id="req-idExpiry" placeholder="ηη-μμ-εεεε" required></div>
+                        </div>
+                        <div class="input-group">
+                            <label>Νέα Διεύθυνση (Οδός, Αρ, Περιοχή, Νομός, ΤΚ)</label>
+                            <input type="text" id="req-address" placeholder="π.χ. ΕΥΔΟΞΟΥ 34, ΝΕΟΣ ΚΟΣΜΟΣ, ΑΤΤΙΚΗ, 11743" required>
+                        </div>
+                        <div class="grid-form">
+                            <div class="input-group"><label>Τηλέφωνο</label><input type="text" id="req-phone" required maxlength="10"></div>
+                            <div class="input-group">
+                                <label>Επάγγελμα</label>
+                                <select id="req-job" required>
+                                    <option value="">Επιλέξτε δραστηριότητα...</option>
+                                    <optgroup label="Ατομικές Επιχειρήσεις / Ελεύθεροι Επαγγελματίες">
+                                        <option value="freelance_engineer">Μηχανικοί</option>
+                                        <option value="freelance_doctor">Γιατροί / οδοντίατροι</option>
+                                        <option value="freelance_lawyer">Δικηγόροι</option>
+                                        <option value="freelance_accountant">Λογιστές / φοροτεχνικοί</option>
+                                        <option value="freelance_architect">Αρχιτέκτονες</option>
+                                        <option value="freelance_consultant">Σύμβουλοι επιχειρήσεων</option>
+                                        <option value="freelance_it">Επαγγελματίες IT / developers</option>
+                                        <option value="freelance_creative">Designers / δημιουργικά επαγγέλματα</option>
+                                        <option value="freelance_translator">Μεταφραστές</option>
+                                        <option value="freelance_service">Επαγγελματίες παροχής υπηρεσιών</option>
+                                        <option value="freelance_retail">Καταστήματα λιανικής ως ατομικές</option>
+                                    </optgroup>
+                                    <optgroup label="Νομικές μορφές">
+                                        <option value="legal_ike">ΙΚΕ</option>
+                                        <option value="legal_epe">ΕΠΕ</option>
+                                        <option value="legal_oe">ΟΕ</option>
+                                        <option value="legal_ee">ΕΕ</option>
+                                        <option value="legal_ae">ΑΕ</option>
+                                        <option value="legal_single">Μονοπρόσωπες εταιρείες</option>
+                                    </optgroup>
+                                    <optgroup label="Αγρότες / Αγροτικές Επιχειρήσεις">
+                                        <option value="agri_main">Κατά κύριο επάγγελμα αγρότες</option>
+                                        <option value="agri_holding">Αγροτικές εκμεταλλεύσεις</option>
+                                        <option value="agri_livestock">Κτηνοτροφικές μονάδες</option>
+                                        <option value="agri_greenhouse">Θερμοκήπια</option>
+                                        <option value="agri_bee">Μελισσοκομία</option>
+                                        <option value="agri_coop">Αγροτικοί συνεταιρισμοί</option>
+                                        <option value="agri_ike_ae">Αγροτικές ΙΚΕ / ΑΕ</option>
+                                    </optgroup>
+                                    <option value="startup">Νεοφυείς Επιχειρήσεις (Startups)</option>
+                                    <option value="subsidized">Εταιρείες με επιδότηση / συγχρηματοδοτούμενο έργο</option>
+                                    <option value="corporate">Μεγάλες Επιχειρήσεις / Corporate</option>
+                                    <option value="asset_backed">Επαγγελματίες με asset-backed χρηματοδότηση</option>
+                                    <option value="custom">Άλλο / Custom</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="input-group hide" id="req-custom-job-group">
+                            <label>Προσδιορίστε Επάγγελμα</label>
+                            <input type="text" id="req-custom-job" placeholder="π.χ. Ιδιοκτήτης Γυμναστηρίου">
+                        </div>
+                        <div class="input-group">
+                            <label>Ετήσιο Εισόδημα (€)</label>
+                            <input type="text" id="req-income" required>
+                        </div>
+                        <button type="submit" class="btn btn-secondary" style="width: 100%; margin-top: 1rem;">Υποβολή Αιτήματος</button>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="index.js"></script>
+</body>
+</html>
